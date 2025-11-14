@@ -1,0 +1,14 @@
+{% extends 'main/base.html' %}
+{% block content %}
+  <h2>Notices</h2>
+  <p><a href="{% url 'main:notice_create' %}">Create Notice</a></p>
+  <ul>
+    {% for n in notices %}
+      <li>
+        <strong>{{ n.title }}</strong> - {{ n.created_at }} - Active: {{ n.is_active }}
+        <a href="{% url 'main:notice_edit' n.id %}">Edit</a>
+        <a href="{% url 'main:notice_delete' n.id %}">Delete</a>
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock %}

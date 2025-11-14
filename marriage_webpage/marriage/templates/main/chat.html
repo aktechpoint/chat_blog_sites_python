@@ -1,0 +1,93 @@
+{% extends 'main/base.html' %}
+{% block content %}
+  <div id="popup-container" class="fixed top-4 right-4 z-50"></div>
+  <div class="max-w-2xl mx-auto bg-white rounded-lg shadow p-6">
+    <h2 class="text-xl font-bold mb-4 text-primary-700">Chat with {{ other.get_full_name|default:other.username }}</h2>
+    <div id="messages" class="border border-gray-200 rounded-lg p-4 mb-4 bg-gray-50 max-h-96 overflow-y-auto">
+      {% for msg in messages %}
+        {% include 'main/_message_item.html' with msg=msg user=user %}
+      {% endfor %}
+    </div>
+    <form id="msgForm" method="post" enctype="multipart/form-data" action="{% url 'main:send_message' other.id %}" class="flex flex-col gap-2">
+      {% csrf_token %}
+      <textarea name="content" rows="2" class="rounded border-gray-300 focus:ring-primary-500 focus:border-primary-500" placeholder="Type your message..."></textarea>
+      <div class="flex gap-2 items-center">
+        <input type="file" name="attachment" class="block text-sm" />
+        <select name="message_type" class="rounded border-gray-300">
+          <option value="text">Text</option>
+          <option value="image">Image</option>
+          <option value="video">Video</option>
+          <option value="file">File</option>
+        </select>
+        <button type="submit" class="bg-primary-600 text-white px-4 py-2 rounded hover:bg-primary-700">Send</button>
+      </div>
+    </form>
+    <script>
+      document.getElementById('msgForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        var form = e.target;
+        var formData = new FormData(form);
+        fetch(form.action, {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+          }
+        })
+        .then(response => response.text())
+        .then(html => {
+          // Insert new message at the end of the chat
+          var messagesDiv = document.getElementById('messages');
+          messagesDiv.innerHTML += html;
+          form.reset();
+          messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        });
+      });
+
+      // Popup notification logic
+      function showPopup(message) {
+        var popup = document.createElement('div');
+        popup.className = 'bg-green-600 text-white px-4 py-2 rounded shadow mb-2 animate-fade-in';
+        popup.style.transition = 'opacity 0.5s';
+        popup.innerText = message;
+        document.getElementById('popup-container').appendChild(popup);
+        setTimeout(function() {
+          popup.style.opacity = '0';
+          setTimeout(function() { popup.remove(); }, 500);
+        }, 2500);
+      }
+
+      // Attach to all delete buttons (delegated for dynamic content)
+      document.getElementById('messages').addEventListener('click', function(e) {
+        if (e.target.closest('.delete-msg-btn')) {
+          var btn = e.target.closest('.delete-msg-btn');
+          var msgId = btn.getAttribute('data-id');
+          fetch('/chat/message/' + msgId + '/delete/', {
+            method: 'POST',
+            headers: {
+              'X-CSRFToken': '{{ csrf_token }}',
+              'X-Requested-With': 'XMLHttpRequest'
+            }
+          }).then(r => {
+            if (r.ok) {
+              btn.closest('.flex').remove();
+              showPopup('Message deleted');
+            } else {
+              showPopup('Delete failed');
+            }
+          });
+        }
+      });
+    </script>
+    <div class="mt-4 text-right">
+      <a href="{% url 'main:call_request' other.id %}" class="inline-block bg-primary-100 text-primary-700 px-3 py-1 rounded hover:bg-primary-200">Call {{ other.get_full_name|default:other.username }}</a>
+    </div>
+  </div>
+  <script>
+    // simple polling to refresh messages and notifications
+    setInterval(function(){
+      fetch('{% url 'main:fetch_messages' other.id %}').then(r=>r.text()).then(html=>{document.getElementById('messages').innerHTML = html;});
+      fetch('{% url 'main:fetch_notifications' %}').then(r=>r.text()).then(html=>{ /* you can display notifications */ });
+    }, 5000);
+  </script>
+{% endblock %}

@@ -1,0 +1,12 @@
+<div class="bg-red-50 border border-red-200 text-red-700 rounded p-3 mb-2">
+	<strong>Error:</strong>
+	<ul class="mt-1 list-disc list-inside">
+		{% for field, error_list in errors.items %}
+			{% for error in error_list %}
+				<li>{{ field|capfirst }}: {{ error }}</li>
+			{% endfor %}
+		{% empty %}
+			<li>{{ errors }}</li>
+		{% endfor %}
+	</ul>
+</div>

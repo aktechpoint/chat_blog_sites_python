@@ -1,0 +1,63 @@
+
+{# Modern chat bubble: align right for sender, left for receiver #}
+{% if msg.content or msg.attachment %}
+  {% if user.id == msg.sender.id %}
+  <div class="flex justify-end mb-2">
+    <div class="bg-primary-600 text-white rounded-lg px-4 py-2 max-w-xs shadow">
+      <div class="text-sm">{{ msg.content }}</div>
+      {% if msg.attachment %}
+        <div class="mt-2">
+          {% if msg.message_type == 'image' %}
+            <a href="{{ msg.attachment.url }}" target="_blank" rel="noopener noreferrer">
+              <img src="{{ msg.attachment.url }}" alt="Image" class="max-w-xs rounded shadow" />
+            </a>
+          {% elif msg.message_type == 'video' %}
+            <video src="{{ msg.attachment.url }}" controls class="max-w-xs rounded shadow"></video>
+          {% else %}
+            <div class="text-sm">File attachment</div>
+          {% endif %}
+
+          <div class="flex items-center gap-3 text-xs mt-2">
+            <!-- View/Open icon -->
+            <a href="{{ msg.attachment.url }}" target="_blank" rel="noopener noreferrer" class="text-primary-700 hover:text-primary-800" aria-label="Open attachment" title="Open">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </a>
+
+            <!-- Download icon -->
+            <a href="{{ msg.attachment.url }}" download class="text-primary-700 hover:text-primary-800" aria-label="Download attachment" title="Download">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 12l-7 7-7-7" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 19h14" />
+              </svg>
+            </a>
+
+            {# filename intentionally hidden for cleaner UI #}
+          </div>
+        </div>
+      {% endif %}
+      <div class="text-xs text-right mt-1 opacity-70">You &bull; {{ msg.timestamp|date:'H:i' }}
+        <button class="ml-2 text-red-600 hover:text-red-800 delete-msg-btn" data-id="{{ msg.id }}" title="Delete">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+{# delete handled via delegated listener in chat.html #}
+    </div>
+  </div>
+  {% else %}
+  <div class="flex justify-start mb-2">
+    <div class="bg-gray-200 text-gray-900 rounded-lg px-4 py-2 max-w-xs shadow">
+      <div class="text-sm">{{ msg.content }}</div>
+      {% if msg.attachment %}
+        <div class="mt-1"><a href="{{ msg.attachment.url }}" target="_blank" class="underline">Attachment</a></div>
+      {% endif %}
+      <div class="text-xs text-left mt-1 opacity-70">{{ msg.sender.get_full_name|default:msg.sender.username }} &bull; {{ msg.timestamp|date:'H:i' }}</div>
+    </div>
+  </div>
+  {% endif %}
+{% endif %}

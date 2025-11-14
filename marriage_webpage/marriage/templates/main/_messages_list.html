@@ -1,0 +1,3 @@
+{% for msg in messages %}
+  {% include 'main/_message_item.html' with msg=msg user=user %}
+{% endfor %}

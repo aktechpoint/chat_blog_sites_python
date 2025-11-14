@@ -1,0 +1,7 @@
+{% extends 'main/base.html' %}
+{% block content %}
+  <h2>Admin Dashboard</h2>
+  <p>Total users: {{ total_users }}</p>
+  <p>Total invitations sent: {{ total_invitations }}</p>
+  <p><a href="{% url 'main:user_list' %}">View users</a></p>
+{% endblock %}

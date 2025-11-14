@@ -1,0 +1,9 @@
+{% for n in notifications %}
+  <div class="notification-item" data-id="{{ n.id }}">
+    <strong>{{ n.title }}</strong>
+    <div>{{ n.message }}</div>
+    <small>{{ n.created_at }}</small>
+  </div>
+{% empty %}
+  <div>No new notifications.</div>
+{% endfor %}

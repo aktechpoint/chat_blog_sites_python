@@ -1,0 +1,22 @@
+{% extends 'main/base.html' %}
+{% block content %}
+  <h2>Video Gallery</h2>
+  {% for v in videos %}
+    <div>
+      <h4>{{ v.title }}</h4>
+      <video width="480" controls>
+        <source src="{{ v.file.url }}" type="video/mp4">
+      </video>
+      <p>
+        {% if user.is_authenticated and user != v.author %}
+          <a href="{% url 'main:call_request' v.author.id %}">Call author</a>
+        {% endif %}
+        {% if user.is_staff %}
+          | <a href="{% url 'main:notify_video' v.id %}">Notify users about this video</a>
+        {% endif %}
+      </p>
+    </div>
+  {% empty %}
+    <p>No videos yet.</p>
+  {% endfor %}
+{% endblock %}

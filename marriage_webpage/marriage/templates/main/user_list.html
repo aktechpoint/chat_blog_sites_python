@@ -1,0 +1,22 @@
+{% extends 'main/base.html' %}
+{% block content %}
+  <h2>Users</h2>
+  <form method="get">
+    <input type="text" name="q" value="{{ q }}" placeholder="search name/email/mobile/address">
+    <button type="submit">Search</button>
+  </form>
+  <ul>
+    {% for u in page_obj.object_list %}
+      <li>{{ u.get_full_name|default:u.username }} - {{ u.email }} - {{ u.mobile }}</li>
+    {% endfor %}
+  </ul>
+  <div>
+    {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}&q={{ q }}">Previous</a>
+    {% endif %}
+    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}&q={{ q }}">Next</a>
+    {% endif %}
+  </div>
+{% endblock %}

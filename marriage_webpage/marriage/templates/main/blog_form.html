@@ -1,0 +1,8 @@
+{% extends 'main/base.html' %}
+{% block content %}
+  <h2>{% if post %}Edit{% else %}Create{% endif %} Blog Post</h2>
+  <form method="post">{% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save</button>
+  </form>
+{% endblock %}
